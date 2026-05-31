@@ -1,0 +1,16 @@
+# Konfigurasi Netlify untuk Dashboard Rekap Nilai
+# Situs ini statis (HTML) + 1 fungsi serverless. Tidak ada langkah build.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Alias rapi: /api/data  →  /.netlify/functions/data
+# (opsional — frontend sudah memanggil path /.netlify/functions/data secara langsung)
+[[redirects]]
+  from = "/api/data"
+  to = "/.netlify/functions/data"
+  status = 200

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard Rekap Nilai – Kelas VI SD Negeri 1 Katobengke</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --green:#1a7a4a;--green2:#22a05a;--green4:#f0faf5;
+  --red:#c0392b;--red2:#fdecea;
+  --amber:#b45309;--amber2:#fef3cd;
+  --blue:#1565c0;--blue2:#e3f0ff;
+  --gray1:#1e2530;--gray2:#374151;--gray3:#6b7280;
+  --gray4:#d1d5db;--gray5:#f3f4f6;--gray6:#f9fafb;
+  --white:#ffffff;
+  --shadow:0 2px 12px rgba(0,0,0,.10);
+  --radius:10px;
+  --font:'Plus Jakarta Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#eef2f7;color:var(--gray2);font-size:14px;min-height:100vh}
+
+/* HEADER */
+.page-header{background:linear-gradient(135deg,#0d5c36 0%,#1a7a4a 55%,#22a05a 100%);color:#fff;padding:24px 32px 20px;position:relative;overflow:hidden}
+.page-header::before{content:'';position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
+.header-meta{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-bottom:4px}
+.header-title{font-size:21px;font-weight:700;line-height:1.3}
+.header-sub{font-size:12px;opacity:.8;margin-top:3px}
+.header-badge{display:inline-block;margin-top:8px;padding:3px 12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:99px;font-size:11px;font-weight:600}
+
+/* CONTROLS BAR */
+.controls-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--white);border-bottom:1px solid var(--gray4);padding:12px 32px}
+.ctrl-group{display:flex;align-items:center;gap:8px}
+.ctrl-label{font-size:11px;font-weight:600;color:var(--gray3);text-transform:uppercase;letter-spacing:.04em}
+select{font-family:var(--font);font-size:13px;font-weight:500;padding:6px 28px 6px 11px;border:1.5px solid var(--gray4);border-radius:8px;background:var(--gray6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 8px center;-webkit-appearance:none;appearance:none;cursor:pointer;color:var(--gray1);transition:border-color .15s}
+select:focus{outline:none;border-color:var(--green2)}
+.divider{width:1px;height:22px;background:var(--gray4)}
+
+/* EDIT BUTTONS in controls */
+.btn{font-family:var(--font);font-size:12px;font-weight:600;padding:6px 14px;border-radius:8px;border:1.5px solid;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-green:hover{background:#0d5c36;border-color:#0d5c36}
+.btn-outline{background:var(--white);color:var(--gray2);border-color:var(--gray4)}
+.btn-outline:hover{background:var(--gray5);border-color:var(--gray3)}
+.btn-red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-red:hover{background:#922b21}
+.btn-amber{background:#d97706;color:#fff;border-color:#d97706}
+.btn-amber:hover{background:#b45309}
+
+/* TABS */
+.tabs{display:flex;background:var(--white);border-bottom:2px solid var(--gray4);padding:0 32px}
+.tab{font-family:var(--font);font-size:13px;font-weight:500;padding:11px 18px;border:none;background:none;cursor:pointer;color:var(--gray3);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab:hover{color:var(--gray1)}
+.tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:700}
+
+/* MAIN */
+.main{padding:18px 32px 40px}
+.section{display:none}
+.section.active{display:block}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;margin-bottom:18px}
+.metric-card{background:var(--white);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);border-top:3px solid var(--green2)}
+.metric-card.red{border-top-color:var(--red)}
+.metric-card.amber{border-top-color:#d97706}
+.metric-card.blue{border-top-color:var(--blue)}
+.m-label{font-size:10px;font-weight:600;color:var(--gray3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.m-value{font-size:24px;font-weight:700;color:var(--gray1);font-family:var(--mono);line-height:1}
+.m-sub{font-size:10px;color:var(--gray3);margin-top:3px}
+
+/* TABLE CARD */
+.tbl-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.tbl-header{padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray5);gap:10px;flex-wrap:wrap}
+.tbl-title{font-size:13px;font-weight:700;color:var(--gray1)}
+.tbl-info{font-size:11px;color:var(--gray3)}
+.tbl-scroll{overflow-x:auto;max-height:520px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--gray1);color:#fff;font-weight:600;font-size:11px;padding:9px 7px;text-align:center;white-space:nowrap;position:sticky;top:0;z-index:2}
+thead th.left{text-align:left}
+thead th.fix0{position:sticky;left:0;z-index:4}
+thead th.fix1{position:sticky;left:32px;z-index:4}
+tbody td{padding:7px 7px;border-bottom:1px solid var(--gray5);text-align:center;color:var(--gray2);white-space:nowrap}
+tbody td.left{text-align:left}
+tbody td.fix0{position:sticky;left:0;background:var(--white);z-index:1;font-weight:700;color:var(--gray1);border-right:1px solid var(--gray4)}
+tbody td.fix1{position:sticky;left:32px;background:var(--white);z-index:1;border-right:1px solid var(--gray4);padding-left:8px}
+tbody tr:nth-child(even) td{background:var(--gray6)}
+tbody tr:nth-child(even) td.fix0,tbody tr:nth-child(even) td.fix1{background:var(--gray6)}
+tbody tr:hover td{background:var(--green4)}
+tbody tr:hover td.fix0,tbody tr:hover td.fix1{background:var(--green4)}
+tfoot td{padding:8px 7px;background:#1e2530;color:#e5e7eb;font-weight:600;font-size:11px;text-align:center;border-top:2px solid var(--green2)}
+tfoot td.fix0{position:sticky;left:0;z-index:2}
+tfoot td.fix1{position:sticky;left:32px;z-index:2;text-align:left;padding-left:8px}
+
+/* INLINE EDIT CELL */
+.edit-cell{position:relative;cursor:pointer}
+.edit-cell:hover{background:rgba(26,122,74,.08) !important}
+.edit-cell:hover::after{content:'✎';position:absolute;top:2px;right:3px;font-size:9px;color:var(--green);opacity:.7}
+.nama-cell{cursor:pointer}
+.nama-cell:hover{color:var(--green);text-decoration:underline dotted}
+
+/* BADGES */
+.vbadge{display:inline-block;min-width:34px;padding:2px 5px;border-radius:5px;font-family:var(--mono);font-size:11px;font-weight:500;text-align:center}
+.vb-a{background:#d1fae5;color:#065f46}
+.vb-b{background:var(--blue2);color:var(--blue)}
+.vb-c{background:var(--amber2);color:var(--amber)}
+.vb-d{background:var(--red2);color:var(--red)}
+.vb-low{background:var(--red2);color:var(--red)}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:700}
+.rank-1{background:#ffd700;color:#7c5800}
+.rank-2{background:#c0c8d4;color:#374151}
+.rank-3{background:#d4874a;color:#fff}
+.rank-n{background:var(--gray5);color:var(--gray3);font-size:10px}
+.ds-wrap{display:flex;align-items:center;gap:7px}
+.ds-bar{flex:1;height:7px;background:var(--gray4);border-radius:99px;min-width:60px;overflow:hidden}
+.ds-fill{height:100%;border-radius:99px;transition:width .4s}
+.ds-pct{font-family:var(--mono);font-size:11px;font-weight:500;min-width:40px}
+.ds-high{background:var(--green2)}.ds-mid{background:#d97706}.ds-low{background:var(--red)}
+.mapel-no{font-family:var(--mono);color:var(--gray3);font-size:11px}
+.mapel-name{font-weight:600;color:var(--gray1);font-size:12px}
+.kkm-badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;background:var(--amber2);color:var(--amber)}
+.footer-note{margin-top:16px;padding:10px 16px;background:var(--blue2);border-left:4px solid var(--blue);border-radius:6px;font-size:11px;color:var(--blue);line-height:1.6}
+
+/* ══ MODAL ══ */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--white);border-radius:14px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:90vh;overflow:hidden}
+.modal-head{padding:18px 22px 14px;border-bottom:1px solid var(--gray4);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-head h2{font-size:16px;font-weight:700;color:var(--gray1)}
+.modal-close{background:none;border:none;cursor:pointer;font-size:20px;color:var(--gray3);line-height:1;padding:2px 6px;border-radius:6px}
+.modal-close:hover{background:var(--gray5);color:var(--gray1)}
+.modal-body{padding:20px 22px;overflow-y:auto;flex:1}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--gray4);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0}
+
+/* MODAL: edit nilai siswa */
+.nilai-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nilai-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--gray2)}
+.nilai-grid label span{font-size:10px;color:var(--gray3);font-weight:400;margin-bottom:1px}
+.modal-input{font-family:var(--mono);font-size:14px;padding:7px 10px;border:1.5px solid var(--gray4);border-radius:8px;width:100%;color:var(--gray1);transition:border-color .15s}
+.modal-input:focus{outline:none;border-color:var(--green2)}
+.modal-input.err{border-color:var(--red)}
+.input-full{grid-column:1/-1}
+.field-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field-row label{font-size:12px;font-weight:600;color:var(--gray2)}
+
+/* MODAL: kelola siswa */
+.siswa-list-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--gray4);border-radius:8px;margin-bottom:6px;background:var(--gray6)}
+.siswa-num{font-family:var(--mono);font-size:11px;color:var(--gray3);min-width:22px}
+.siswa-inp{font-family:var(--font);font-size:13px;flex:1;padding:4px 8px;border:1px solid var(--gray4);border-radius:6px;color:var(--gray1)}
+.siswa-inp:focus{outline:none;border-color:var(--green2)}
+.siswa-del{background:none;border:none;cursor:pointer;color:var(--gray4);font-size:16px;line-height:1;padding:2px 5px;border-radius:5px;transition:all .15s}
+.siswa-del:hover{color:var(--red);background:var(--red2)}
+
+/* MODAL: kelola mapel */
+.mapel-list-item{display:grid;grid-template-columns:22px 70px 1fr 30px;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--gray4);border-radius:8px;margin-bottom:6px;background:var(--gray6)}
+.mapel-kode-inp{font-family:var(--mono);font-size:12px;font-weight:600;padding:4px 6px;border:1px solid var(--gray4);border-radius:6px;color:var(--gray1);text-align:center}
+.mapel-kode-inp:focus{outline:none;border-color:var(--green2)}
+.mapel-del{background:none;border:none;cursor:pointer;color:var(--gray4);font-size:16px;line-height:1;padding:2px 5px;border-radius:5px;transition:all .15s}
+.mapel-del:hover{color:var(--red);background:var(--red2)}
+
+/* MODAL: kelola tahun */
+.tahun-list-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--gray4);border-radius:8px;margin-bottom:6px;background:var(--gray6)}
+.tahun-inp{font-family:var(--mono);font-size:13px;flex:1;padding:4px 8px;border:1px solid var(--gray4);border-radius:6px;color:var(--gray1)}
+.tahun-inp:focus{outline:none;border-color:var(--green2)}
+.tahun-del{background:none;border:none;cursor:pointer;color:var(--gray4);font-size:16px;line-height:1;padding:2px 5px;border-radius:5px;transition:all .15s}
+.tahun-del:hover{color:var(--red);background:var(--red2)}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--gray1);color:#fff;padding:10px 22px;border-radius:99px;font-size:13px;font-weight:500;z-index:2000;transition:transform .3s,opacity .3s;opacity:0;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+@media(max-width:600px){
+  .page-header,.controls-bar,.tabs,.main{padding-left:12px;padding-right:12px}
+  .header-title{font-size:17px}
+  .nilai-grid{grid-template-columns:1fr}
+  .modal{max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="page-header">
+  <div class="header-meta">SD Negeri 1 Katobengke · Kota Baubau</div>
+  <div class="header-title">Dashboard Rekap Nilai Siswa</div>
+  <div class="header-sub">Kelas VI — Laporan Akademik Tahunan &amp; Per Semester</div>
+  <div class="header-badge">📊 Dapat Diedit Langsung</div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls-bar">
+  <div class="ctrl-group">
+    <span class="ctrl-label">Tahun</span>
+    <select id="selTahun"></select>
+    <button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick="openModalTahun()" title="Tambah/hapus tahun ajaran">⚙️</button>
+  </div>
+  <div class="divider"></div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Semester</span>
+    <select id="selSem">
+      <option value="1">Semester 1</option>
+      <option value="2">Semester 2</option>
+    </select>
+  </div>
+  <div class="divider"></div>
+  <div class="ctrl-group" style="gap:7px">
+    <span class="ctrl-label">Edit</span>
+    <button class="btn btn-green" onclick="openModalSiswa()">👤 Kelola Siswa</button>
+    <button class="btn btn-amber" onclick="openModalMapel()">📚 Kelola Mapel</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" data-tab="siswa">📋 Nilai Per Siswa</button>
+  <button class="tab" data-tab="mapel">📚 Rekap Per Mata Pelajaran</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="metrics" id="metricRow"></div>
+
+  <!-- TAB SISWA -->
+  <div class="section active" id="tab-siswa">
+    <div class="tbl-card">
+      <div class="tbl-header">
+        <div class="tbl-title">Data Nilai Siswa Kelas VI</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="tbl-info" id="infoSiswa"></span>
+          <button class="btn btn-outline" style="font-size:11px;padding:4px 10px" onclick="exportCSV()">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table id="tblSiswa">
+          <thead id="headSiswa"></thead>
+          <tbody id="bodySiswa"></tbody>
+          <tfoot id="footSiswa"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="footer-note">
+      💡 <strong>Klik nilai</strong> untuk mengedit. <strong>Klik nama siswa</strong> untuk mengedit nama.
+      &nbsp;|&nbsp; Predikat: <span class="vbadge vb-a">A≥90</span> <span class="vbadge vb-b">B 80–89</span> <span class="vbadge vb-c">C 70–79</span> <span class="vbadge vb-d">D&lt;70</span> &nbsp;· KKM = <strong>70</strong>
+    </div>
+  </div>
+
+  <!-- TAB MAPEL -->
+  <div class="section" id="tab-mapel">
+    <div class="tbl-card">
+      <div class="tbl-header">
+        <div class="tbl-title">Rekap Per Mata Pelajaran</div>
+        <span class="tbl-info" id="infoMapel"></span>
+      </div>
+      <div class="tbl-scroll">
+        <table id="tblMapel">
+          <thead>
+            <tr>
+              <th style="width:34px">No</th>
+              <th class="left" style="min-width:220px">Mata Pelajaran</th>
+              <th style="width:68px">KKM</th>
+              <th style="width:78px">Jml Nilai</th>
+              <th style="width:78px">Rata-rata</th>
+              <th style="min-width:170px">Daya Serap</th>
+              <th style="width:82px">Predikat</th>
+            </tr>
+          </thead>
+          <tbody id="bodyMapel"></tbody>
+          <tfoot id="footMapel"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="footer-note">
+      📐 <strong>Daya Serap</strong> = Rata-rata nilai ÷ 100 × 100% &nbsp;·&nbsp; 🟢 ≥80% &nbsp;·&nbsp; 🟡 70–79% &nbsp;·&nbsp; 🔴 &lt;70%
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: EDIT NILAI SATU SISWA ══ -->
+<div class="modal-backdrop" id="modalNilai">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head">
+      <h2 id="modalNilaiTitle">Edit Nilai Siswa</h2>
+      <button class="modal-close" onclick="closeModal('modalNilai')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <label>Nama Siswa</label>
+        <input class="modal-input input-full" id="editNama" type="text" placeholder="Nama lengkap siswa"/>
+      </div>
+      <div class="nilai-grid" id="nilaiInputGrid"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalNilai')">Batal</button>
+      <button class="btn btn-green" onclick="saveNilai()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: KELOLA SISWA ══ -->
+<div class="modal-backdrop" id="modalSiswa">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head">
+      <h2>Kelola Daftar Siswa</h2>
+      <button class="modal-close" onclick="closeModal('modalSiswa')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--gray3);margin-bottom:10px">Maksimal 30 siswa. Klik nama untuk mengedit. Klik 🗑 untuk hapus.</p>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span id="siswaCount" style="font-size:12px;font-weight:600;color:var(--green);font-family:var(--mono)">0/30 siswa</span>
+        <span style="font-size:11px;color:var(--gray3)">Hapus siswa yang tidak diperlukan ↓</span>
+      </div>
+      <div id="siswaListEdit" style="max-height:380px;overflow-y:auto;padding-right:2px"></div>
+      <button class="btn btn-outline" id="btnTambahSiswa" onclick="tambahSiswa()" style="margin-top:10px;width:100%;justify-content:center">+ Tambah Siswa</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalSiswa')">Batal</button>
+      <button class="btn btn-green" onclick="saveSiswaList()">💾 Simpan Daftar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: KELOLA MAPEL ══ -->
+<div class="modal-backdrop" id="modalMapel">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head">
+      <h2>Kelola Mata Pelajaran</h2>
+      <button class="modal-close" onclick="closeModal('modalMapel')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--gray3);margin-bottom:14px">Edit kode dan nama mata pelajaran. Kode muncul di header tabel (maks 6 karakter).</p>
+      <div style="display:grid;grid-template-columns:22px 72px 1fr 30px;gap:6px;margin-bottom:6px;padding:0 10px">
+        <span style="font-size:10px;color:var(--gray3)">#</span>
+        <span style="font-size:10px;color:var(--gray3)">Kode</span>
+        <span style="font-size:10px;color:var(--gray3)">Nama Mata Pelajaran</span>
+        <span></span>
+      </div>
+      <div id="mapelListEdit"></div>
+      <button class="btn btn-outline" id="btnTambahMapel" onclick="tambahMapel()" style="margin-top:10px;width:100%;justify-content:center">+ Tambah Mata Pelajaran</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalMapel')">Batal</button>
+      <button class="btn btn-green" onclick="saveMapelList()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: KELOLA TAHUN ══ -->
+<div class="modal-backdrop" id="modalTahun">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <h2>Kelola Tahun Ajaran</h2>
+      <button class="modal-close" onclick="closeModal('modalTahun')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--gray3);margin-bottom:14px">Tambah atau hapus tahun ajaran. Format: tahun awal (misal: 2025 untuk 2025/2026).</p>
+      <div id="tahunListEdit"></div>
+      <button class="btn btn-outline" id="btnTambahTahun" onclick="tambahTahun()" style="margin-top:10px;width:100%;justify-content:center">+ Tambah Tahun Ajaran</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalTahun')">Batal</button>
+      <button class="btn btn-green" onclick="saveTahunList()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+const KKM = 70;
+
+let MAPEL = [
+  {kode:'PAI',  nama:'Pend. Agama dan Budi Pekerti'},
+  {kode:'PPKn', nama:'Pend. Pancasila dan Kewarganegaraan'},
+  {kode:'BI',   nama:'Bahasa Indonesia'},
+  {kode:'MTK',  nama:'Matematika'},
+  {kode:'IPAS', nama:'Ilmu Pengetahuan Alam dan Sosial'},
+  {kode:'SBd',  nama:'Seni Rupa (Seni Pilihan)'},
+  {kode:'PJOK', nama:'Pend. Jasmani, Olahraga dan Kesehatan'},
+  {kode:'Bing', nama:'Bahasa Inggris'},
+  {kode:'BW',   nama:'Bahasa Wolio (Muatan Lokal)'}
+];
+
+const NAMA_DEFAULT = [
+  'Aldi Firmansyah','Bunga Ramadhani','Citra Nirmala','Dedi Kurniawan','Erina Safitri',
+  'Fajar Maulana','Gita Pratiwi','Hamdan Yusuf','Indah Permata','Jaka Santosa',
+  'Kurnia Wati','Luthfi Azhari','Maya Sari','Nurul Hidayah','Omar Fauzi',
+  'Putri Amaliah','Qori Azzahra','Rafi Darmawan','Siska Amelia','Taufik Hidayat',
+  'Ulfa Rahayu','Vino Pratama','Wulan Sari','Xenia Kartika','Yoga Permana'
+];
+
+/* Storage key per tahun+semester */
+function storeKey(t,s){ return `rekap_${t}_${s}`; }
+
+function rnd(seed){ let x=Math.sin(seed)*10000; return x-Math.floor(x); }
+function genNilai(t,s,i,j){
+  const k=t*1000+s*100+i*10+j;
+  return Math.min(100,Math.max(55,62+Math.floor(rnd(k+1)*36)));
+}
+
+function defaultData(tahun,sem){
+  // mulai dengan 1 siswa saja
+  return [{nama:'Siswa 1', nilai:MAPEL.map((_,j)=>genNilai(tahun,sem,0,j))}];
+}
+
+/* ══════════════════════════════════════
+   PENYIMPANAN SERVER (Netlify Blobs)
+   ──────────────────────────────────────
+   DB = cache di memori (mirror data server). Semua fungsi baca
+   tetap sinkron (membaca dari DB), sehingga sisa aplikasi tidak
+   perlu diubah. Setiap penulisan: update DB sekarang + kirim ke
+   server (async). localStorage dipakai sebagai cadangan offline.
+══════════════════════════════════════ */
+const API = '/.netlify/functions/data';
+const DB = {};            // key -> nilai (sudah objek, bukan string)
+let SERVER_OK = false;    // true jika server berhasil dihubungi
+
+function dbGet(key){ return (key in DB) ? DB[key] : null; }
+
+function dbSet(key, value){
+  DB[key] = value;
+  // cadangan lokal (agar tetap punya data terakhir bila offline)
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+  // kirim ke server
+  fetch(API, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({key, value})
+  }).then(r=>{ if(!r.ok) throw new Error(r.status); })
+    .catch(()=>{ if(SERVER_OK) showToast('⚠️ Gagal menyimpan ke server'); });
+}
+
+/* Muat SEMUA data dari server satu kali saat halaman dibuka. */
+async function dbBootstrap(){
+  try{
+    const res = await fetch(API);
+    if(!res.ok) throw new Error(res.status);
+    const all = await res.json();
+    Object.assign(DB, all);
+    SERVER_OK = true;
+  }catch(e){
+    // Server tidak terjangkau (mis. dibuka sebagai file biasa) →
+    // pakai cadangan localStorage agar dashboard tetap berfungsi.
+    SERVER_OK = false;
+    try{
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i);
+        if(k && k.indexOf('rekap_')===0){
+          try{ DB[k]=JSON.parse(localStorage.getItem(k)); }catch(_){}
+        }
+      }
+    }catch(_){}
+  }
+}
+
+function loadData(tahun,sem){
+  const arr = dbGet(storeKey(tahun,sem));
+  if(arr){
+    // pastikan panjang nilai sesuai jumlah MAPEL
+    return arr.map(s=>({
+      nama:s.nama,
+      nilai:MAPEL.map((_,j)=>s.nilai[j]!==undefined?s.nilai[j]:75)
+    }));
+  }
+  return defaultData(tahun,sem);
+}
+
+function saveData(tahun,sem,arr){ dbSet(storeKey(tahun,sem), arr); }
+
+function loadMapel(){
+  const v = dbGet('rekap_mapel');
+  if(v) MAPEL = v;
+}
+function saveMapelStore(){ dbSet('rekap_mapel', MAPEL); }
+
+/* ══════════════════════════════════════
+   TAHUN AJARAN
+══════════════════════════════════════ */
+let TAHUN_LIST = [2024,2023,2022,2021];
+
+function loadTahun(){
+  const v = dbGet('rekap_tahun');
+  if(v) TAHUN_LIST = v;
+}
+function saveTahunStore(){ dbSet('rekap_tahun', TAHUN_LIST); }
+
+function renderSelTahun(){
+  const sel=document.getElementById('selTahun');
+  const cur=sel.value?parseInt(sel.value):null;
+  sel.innerHTML=TAHUN_LIST.map(t=>`<option value="${t}"${t==cur?'selected':''}>${t} / ${t+1}</option>`).join('');
+  // if previous value gone, pick first
+  if(!TAHUN_LIST.includes(parseInt(sel.value))) sel.value=TAHUN_LIST[0];
+}
+
+function openModalTahun(){
+  renderTahunList();
+  document.getElementById('modalTahun').classList.add('open');
+}
+
+function renderTahunList(){
+  let html='';
+  TAHUN_LIST.forEach((t,i)=>{
+    html+=`<div class="tahun-list-item">
+      <span style="font-family:var(--mono);font-size:11px;color:var(--gray3);min-width:22px">${i+1}</span>
+      <input class="tahun-inp" id="ti_${i}" value="${t}" type="number" min="2000" max="2099" placeholder="Tahun awal"/>
+      <span style="font-size:12px;color:var(--gray3);min-width:60px">/ ${t+1}</span>
+      <button class="tahun-del" onclick="hapusTahun(${i})" title="Hapus tahun ini">🗑</button>
+    </div>`;
+  });
+  document.getElementById('tahunListEdit').innerHTML=html;
+  // update year display on input change
+  TAHUN_LIST.forEach((_,i)=>{
+    document.getElementById(`ti_${i}`).addEventListener('input',function(){
+      const v=parseInt(this.value)||0;
+      this.parentElement.querySelector('span:nth-child(3)').textContent=`/ ${v+1}`;
+    });
+  });
+}
+
+function tambahTahun(){
+  const maxT=TAHUN_LIST.length?Math.max(...TAHUN_LIST)+1:new Date().getFullYear();
+  TAHUN_LIST.unshift(maxT);
+  saveTahunStore();
+  renderTahunList();
+  showToast('➕ Tahun ajaran ditambahkan');
+}
+
+function hapusTahun(idx){
+  if(TAHUN_LIST.length<=1){ showToast('⚠️ Minimal 1 tahun ajaran'); return; }
+  const t=TAHUN_LIST[idx];
+  if(!confirm(`Hapus tahun ${t}/${t+1}?`)) return;
+  TAHUN_LIST.splice(idx,1);
+  saveTahunStore();
+  renderTahunList();
+  showToast('🗑 Tahun dihapus');
+}
+
+function saveTahunList(){
+  const newList=[];
+  TAHUN_LIST.forEach((_,i)=>{
+    const inp=document.getElementById(`ti_${i}`);
+    if(inp){
+      const v=parseInt(inp.value);
+      if(v>=2000&&v<=2099) newList.push(v);
+    }
+  });
+  if(newList.length===0){ showToast('⚠️ Minimal 1 tahun ajaran'); return; }
+  // deduplicate
+  TAHUN_LIST=[...new Set(newList)].sort((a,b)=>b-a);
+  saveTahunStore();
+  renderSelTahun();
+  closeModal('modalTahun');
+  render();
+  showToast('✅ Tahun ajaran disimpan');
+}
+
+function computeData(rawArr){
+  const arr=rawArr.map(s=>{
+    const jumlah=s.nilai.reduce((a,b)=>a+b,0);
+    const rata=jumlah/MAPEL.length;
+    return {...s,jumlah,rata};
+  });
+  arr.sort((a,b)=>b.rata-a.rata);
+  arr.forEach((s,i)=>s.rank=i+1);
+  return arr;
+}
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function predikat(v){ return v>=90?'A':v>=80?'B':v>=70?'C':'D'; }
+function vClass(v){   return v>=90?'vb-a':v>=80?'vb-b':v>=70?'vb-c':'vb-d'; }
+function rankBadge(r){
+  const cls=r===1?'rank-1':r===2?'rank-2':r===3?'rank-3':'rank-n';
+  return `<span class="rank-badge ${cls}">${r}</span>`;
+}
+function dsClass(p){ return p>=80?'ds-high':p>=70?'ds-mid':'ds-low'; }
+function dsColor(p){ return p>=80?'#1a7a4a':p>=70?'#d97706':'#c0392b'; }
+function fmt(v){ return v.toFixed(1); }
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ══════════════════════════════════════
+   RENDER
+══════════════════════════════════════ */
+let currentTahun, currentSem, currentRaw;
+
+function render(){
+  currentTahun=+document.getElementById('selTahun').value;
+  currentSem  =+document.getElementById('selSem').value;
+  currentRaw  =loadData(currentTahun,currentSem);
+  const data  =computeData(currentRaw);
+  const n     =data.length;
+
+  const mapelSum=MAPEL.map((_,j)=>data.reduce((a,s)=>a+s.nilai[j],0));
+  const mapelAvg=mapelSum.map(s=>s/n);
+  const classAvg=data.reduce((a,s)=>a+s.rata,0)/n;
+  const aboveKKM=data.filter(s=>s.rata>=KKM).length;
+  const tp=`${currentTahun}/${currentTahun+1}`;
+  const smL=`Semester ${currentSem}`;
+
+  /* metrics */
+  document.getElementById('metricRow').innerHTML=`
+    <div class="metric-card"><div class="m-label">Jumlah Siswa</div><div class="m-value">${n}</div><div class="m-sub">Kelas VI · ${smL}</div></div>
+    <div class="metric-card"><div class="m-label">Rata-rata Kelas</div><div class="m-value">${fmt(classAvg)}</div><div class="m-sub">Semua Mata Pelajaran</div></div>
+    <div class="metric-card"><div class="m-label">Peringkat 1</div><div class="m-value" style="font-size:17px">${data[0]?data[0].nama.split(' ')[0]:'—'}</div><div class="m-sub">Rata-rata ${data[0]?fmt(data[0].rata):'—'}</div></div>
+    <div class="metric-card amber"><div class="m-label">Di atas KKM</div><div class="m-value">${aboveKKM}</div><div class="m-sub">dari ${n} siswa</div></div>
+    <div class="metric-card red"><div class="m-label">Di bawah KKM</div><div class="m-value">${n-aboveKKM}</div><div class="m-sub">perlu perhatian</div></div>
+    <div class="metric-card blue"><div class="m-label">Daya Serap</div><div class="m-value">${fmt(classAvg)}%</div><div class="m-sub">Rata-rata keseluruhan</div></div>
+  `;
+
+  document.getElementById('infoSiswa').textContent=`T.P. ${tp} · ${smL} · KKM ${KKM}`;
+  document.getElementById('infoMapel').textContent=`T.P. ${tp} · ${smL} · ${MAPEL.length} Mata Pelajaran`;
+
+  /* ── Tabel Siswa ── */
+  let hh='<tr>';
+  hh+=`<th class="fix0" style="min-width:30px">No</th>`;
+  hh+=`<th class="fix1 left" style="min-width:150px">Nama Siswa</th>`;
+  MAPEL.forEach(m=>hh+=`<th title="${m.nama}" style="min-width:46px">${m.kode}</th>`);
+  hh+=`<th style="min-width:54px">Jumlah</th><th style="min-width:58px">Rata²</th><th style="min-width:50px">Rank</th></tr>`;
+  document.getElementById('headSiswa').innerHTML=hh;
+
+  /* find original index of sorted student */
+  let bh='';
+  data.forEach((s,sortedIdx)=>{
+    const origIdx=currentRaw.findIndex(r=>r.nama===s.nama&&r.nilai.join(',')===s.nilai.join(','));
+    bh+=`<tr>`;
+    bh+=`<td class="fix0">${sortedIdx+1}</td>`;
+    bh+=`<td class="fix1 left nama-cell" onclick="openEditNilai(${origIdx})" title="Klik untuk edit">${s.nama}</td>`;
+    s.nilai.forEach((v,j)=>{
+      const cls=v<KKM?'vbadge vb-low':'vbadge '+vClass(v);
+      bh+=`<td class="edit-cell" onclick="openEditNilai(${origIdx})" title="Klik untuk edit nilai"><span class="${cls}">${v}</span></td>`;
+    });
+    bh+=`<td><strong>${s.jumlah}</strong></td>`;
+    bh+=`<td><span class="vbadge ${vClass(s.rata)}">${fmt(s.rata)}</span></td>`;
+    bh+=`<td>${rankBadge(s.rank)}</td></tr>`;
+  });
+  document.getElementById('bodySiswa').innerHTML=bh;
+
+  let fh='<tr>';
+  fh+=`<td class="fix0"></td><td class="fix1" style="text-align:left">Rata-rata Kelas</td>`;
+  mapelAvg.forEach(v=>fh+=`<td>${fmt(v)}</td>`);
+  fh+=`<td>${data.reduce((a,s)=>a+s.jumlah,0)}</td><td>${fmt(classAvg)}</td><td>—</td></tr>`;
+  document.getElementById('footSiswa').innerHTML=fh;
+
+  /* ── Tabel Mapel ── */
+  let mb='';
+  MAPEL.forEach((m,j)=>{
+    const avg=mapelAvg[j];
+    const pct=+avg.toFixed(1);
+    mb+=`<tr>
+      <td class="mapel-no">${j+1}</td>
+      <td class="left mapel-name">${m.nama}</td>
+      <td><span class="kkm-badge">${KKM}</span></td>
+      <td class="mapel-sum">${mapelSum[j]}</td>
+      <td><span class="vbadge ${vClass(avg)}">${fmt(avg)}</span></td>
+      <td><div class="ds-wrap"><div class="ds-bar"><div class="ds-fill ${dsClass(pct)}" style="width:${Math.min(pct,100)}%"></div></div><span class="ds-pct" style="color:${dsColor(pct)}">${pct}%</span></div></td>
+      <td><span class="vbadge ${vClass(avg)}">${predikat(avg)}</span></td>
+    </tr>`;
+  });
+  document.getElementById('bodyMapel').innerHTML=mb;
+
+  const tms=mapelSum.reduce((a,b)=>a+b,0);
+  const oa=mapelAvg.reduce((a,b)=>a+b,0)/MAPEL.length;
+  const op=+oa.toFixed(1);
+  document.getElementById('footMapel').innerHTML=`<tr>
+    <td></td><td style="text-align:left">Rata-rata Keseluruhan</td><td>—</td><td>${tms}</td>
+    <td>${fmt(oa)}</td>
+    <td><div class="ds-wrap"><div class="ds-bar"><div class="ds-fill ${dsClass(op)}" style="width:${Math.min(op,100)}%"></div></div><span class="ds-pct" style="color:${dsColor(op)}">${op}%</span></div></td>
+    <td>${predikat(oa)}</td>
+  </tr>`;
+}
+
+/* ══════════════════════════════════════
+   MODAL: EDIT NILAI SISWA
+══════════════════════════════════════ */
+let editingIdx = -1;
+
+function openEditNilai(idx){
+  editingIdx = idx;
+  const s = currentRaw[idx];
+  document.getElementById('modalNilaiTitle').textContent = `Edit Nilai — ${s.nama}`;
+  document.getElementById('editNama').value = s.nama;
+
+  let g = '';
+  MAPEL.forEach((m,j)=>{
+    g+=`<label>
+      <span>${m.nama}</span>
+      <input class="modal-input" id="inp_${j}" type="number" min="0" max="100" value="${s.nilai[j]}" placeholder="0–100"/>
+    </label>`;
+  });
+  document.getElementById('nilaiInputGrid').innerHTML = g;
+  document.getElementById('modalNilai').classList.add('open');
+}
+
+function saveNilai(){
+  if(editingIdx<0) return;
+  const nama = document.getElementById('editNama').value.trim();
+  if(!nama){ showToast('⚠️ Nama tidak boleh kosong'); return; }
+
+  const nilai = MAPEL.map((_,j)=>{
+    const v = parseInt(document.getElementById(`inp_${j}`).value,10);
+    return isNaN(v)?0:Math.min(100,Math.max(0,v));
+  });
+
+  currentRaw[editingIdx] = {nama, nilai};
+  saveData(currentTahun, currentSem, currentRaw);
+  closeModal('modalNilai');
+  render();
+  showToast(`✅ Nilai ${nama} berhasil disimpan`);
+}
+
+/* ══════════════════════════════════════
+   MODAL: KELOLA SISWA
+══════════════════════════════════════ */
+function openModalSiswa(){
+  currentSiswaEdit = loadData(currentTahun, currentSem).map(s=>({nama:s.nama, nilai:[...s.nilai]}));
+  renderSiswaList();
+  document.getElementById('modalSiswa').classList.add('open');
+}
+
+let currentSiswaEdit = [];
+
+function renderSiswaList(){
+  const list = currentSiswaEdit;
+  let html = '';
+  list.forEach((s, i) => {
+    html += `<div class="siswa-list-item">
+      <span class="siswa-num">${i+1}</span>
+      <input class="siswa-inp" id="sn_${i}" value="${s.nama.replace(/"/g,'&quot;')}" placeholder="Nama siswa" maxlength="50"/>
+      <button class="siswa-del" onclick="doHapusSiswa(${i})" title="Hapus siswa ini">🗑</button>
+    </div>`;
+  });
+  const container = document.getElementById('siswaListEdit');
+  container.innerHTML = html;
+  document.getElementById('siswaCount').textContent = `${list.length}/30 siswa`;
+  const btnTambah = document.getElementById('btnTambahSiswa');
+  btnTambah.disabled = list.length >= 30;
+  btnTambah.style.opacity = list.length >= 30 ? '.4' : '1';
+}
+
+// Event delegation dipasang di INIT
+
+function syncSiswaEdits(){
+  currentSiswaEdit.forEach((s, i) => {
+    const inp = document.getElementById(`sn_${i}`);
+    if(inp) s.nama = inp.value.trim() || `Siswa ${i+1}`;
+  });
+}
+
+function doHapusSiswa(idx){
+  if(currentSiswaEdit.length <= 1){ showToast('⚠️ Minimal 1 siswa'); return; }
+  syncSiswaEdits();
+  const nama = currentSiswaEdit[idx].nama;
+  if(!confirm('Hapus "' + nama + '"?')) return;
+  currentSiswaEdit.splice(idx, 1);
+  renderSiswaList();
+  showToast('🗑 ' + nama + ' dihapus');
+}
+
+function hapusSiswa(idx){ doHapusSiswa(idx); }
+
+function tambahSiswa(){
+  if(currentSiswaEdit.length >= 30){ showToast('⚠️ Maksimal 30 siswa'); return; }
+  syncSiswaEdits();
+  currentSiswaEdit.push({nama:`Siswa Baru ${currentSiswaEdit.length+1}`, nilai: MAPEL.map(() => 75)});
+  renderSiswaList();
+  const el = document.getElementById('siswaListEdit');
+  el.scrollTop = el.scrollHeight;
+  showToast('➕ Siswa baru ditambahkan');
+}
+
+function saveSiswaList(){
+  syncSiswaEdits();
+  saveData(currentTahun, currentSem, currentSiswaEdit);
+  closeModal('modalSiswa');
+  render();
+  showToast('✅ Daftar siswa disimpan');
+}
+
+/* ══════════════════════════════════════
+   MODAL: KELOLA MAPEL
+══════════════════════════════════════ */
+function openModalMapel(){
+  renderMapelList();
+  document.getElementById('modalMapel').classList.add('open');
+}
+
+function renderMapelList(){
+  let html='';
+  MAPEL.forEach((m,i)=>{
+    html+=`<div class="mapel-list-item">
+      <span class="mapel-no" style="font-family:var(--mono);font-size:10px;color:var(--gray3)">${i+1}</span>
+      <input class="mapel-kode-inp" id="mk_${i}" value="${m.kode}" maxlength="6" placeholder="Kode"/>
+      <input class="modal-input" id="mn_${i}" value="${m.nama}" maxlength="80" placeholder="Nama mata pelajaran" style="padding:4px 8px;font-size:12px"/>
+      <button class="mapel-del" onclick="hapusMapel(${i})" title="Hapus mata pelajaran ini">🗑</button>
+    </div>`;
+  });
+  document.getElementById('mapelListEdit').innerHTML=html;
+  const btn=document.getElementById('btnTambahMapel');
+  if(btn){ btn.disabled=MAPEL.length>=20; btn.style.opacity=MAPEL.length>=20?'.4':'1'; }
+}
+
+function tambahMapel(){
+  if(MAPEL.length>=20){ showToast('⚠️ Maksimal 20 mata pelajaran'); return; }
+  MAPEL.push({kode:'MP'+(MAPEL.length+1), nama:'Mata Pelajaran Baru'});
+  renderMapelList();
+  showToast('➕ Mata pelajaran ditambahkan');
+}
+
+function hapusMapel(idx){
+  if(MAPEL.length<=1){ showToast('⚠️ Minimal 1 mata pelajaran'); return; }
+  if(!confirm(`Hapus "${MAPEL[idx].nama}"?\nNilai untuk mapel ini akan dihapus dari semua siswa.`)) return;
+  // remove from MAPEL
+  MAPEL.splice(idx,1);
+  // remove nilai at this index for all stored data
+  TAHUN_LIST.forEach(t=>{
+    [1,2].forEach(s=>{
+      const key=storeKey(t,s);
+      const arr=dbGet(key);
+      if(arr){
+        arr.forEach(siswa=>{ if(siswa.nilai) siswa.nilai.splice(idx,1); });
+        dbSet(key,arr);
+      }
+    });
+  });
+  renderMapelList();
+  showToast('🗑 Mata pelajaran dihapus');
+}
+
+function saveMapelList(){
+  MAPEL.forEach((m,i)=>{
+    const k=document.getElementById(`mk_${i}`);
+    const n=document.getElementById(`mn_${i}`);
+    if(k) m.kode=k.value.trim()||m.kode;
+    if(n) m.nama=n.value.trim()||m.nama;
+  });
+  saveMapelStore();
+  closeModal('modalMapel');
+  render();
+  showToast('✅ Mata pelajaran disimpan');
+}
+
+/* ══════════════════════════════════════
+   MODAL UTILS
+══════════════════════════════════════ */
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-backdrop').forEach(el=>{
+  el.addEventListener('click',e=>{ if(e.target===el) el.classList.remove('open'); });
+});
+
+/* ══════════════════════════════════════
+   TABS
+══════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ══════════════════════════════════════
+   EXPORT CSV
+══════════════════════════════════════ */
+function exportCSV(){
+  const data=computeData(loadData(currentTahun,currentSem));
+  let rows=[['No','Nama Siswa',...MAPEL.map(m=>m.kode),'Jumlah','Rata-rata','Ranking']];
+  data.forEach((s,i)=>rows.push([i+1,s.nama,...s.nilai,s.jumlah,fmt(s.rata),s.rank]));
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`rekap_nilai_kelas6_${currentTahun}_sem${currentSem}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('⬇ CSV berhasil diunduh');
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+(async function init(){
+  await dbBootstrap();          // muat data dari server lebih dulu
+  loadMapel();
+  loadTahun();
+  renderSelTahun();
+  document.getElementById('selTahun').addEventListener('change',render);
+  document.getElementById('selSem').addEventListener('change',render);
+  render();
+  if(!SERVER_OK){
+    showToast('⚠️ Mode offline — data belum tersimpan ke server');
+  }
+})();
+</script>
+</body>
+</html>
